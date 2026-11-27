@@ -29,8 +29,27 @@
 //  i que no hi hagi camps buits. Si no, mostra un missatge a la pàgina i no enviïs
 //  res (return). Quan l'alta surti bé, repinta la taula i buida el formulari.
 
+// Bloc 4: Editar i esborrar per fila (9-10)
+
+// 9. 🆕 Botó "Cancel·lar" a cada fila (DELETE)
+//  Afegeix una última columna amb un botó per fila que esborri aquella reserva. Això
+//  requereix DELETE /reserves/{reserva_id} al backend, que és igual que el de vehicles.
+//  👉 El concepte nou: com saber quina fila s'ha clicat. Una manera senzilla és posar
+//  l'ID dins del propi botó, per exemple <button data-id="${reserva.RESERVA_ID}">, i
+//  després llegir-lo amb boto.dataset.id. Els botons es creen en pintar la taula,
+//  així que els listeners s'han de posar després de pintar (recorrent-los amb un
+//  bucle) o fer servir onclick.
+//  Demana confirmació amb confirm(...) abans d'esborrar.
+
+// 10. Botó "Marcar com a finalitzada" (PUT)
+//  A cada fila amb estat ACTIVA o PENDENT, un botó que canviï l'estat a FINALITZADA
+//  (PUT /reserves/{reserva_id}, amb el model d'estat al body). Les files ja
+//  finalitzades no han de tenir el botó (un if dins de la plantilla). Després, repinta
+//  la taula.
+
 const tbodyTaulaReserves = document.getElementById('tbody_taula_reserves')
 let pMissatgeError = document.getElementById("p_missatge_error")
+let pComptadorConductor = document.getElementById("p_comptador_conductor")
 
 function formatarData(data) {
     return new Date(data).toLocaleDateString('ca-ES', {
@@ -53,6 +72,7 @@ function pintarTaulaReserves(llista) {
     let comptadorActives = 0
     let comptadorFinalitzades = 0
     let comptadorPendents = 0
+    let comptadorConductors = {}
 
     const estatEscollit = selectEstatReserva.value
 
@@ -69,18 +89,91 @@ function pintarTaulaReserves(llista) {
         }
 
         if (estatEscollit === "Tots" || estatEscollit === reserva.ESTAT_RESERVA) {
-            fila += `<tr>
-            <td>${reserva.MATRICULA}</td>
-            <td>${reserva.NOM}</td>
-            <td>${formatarData(reserva.DATA_INICI)}</td>
-            <td>${formatarData(reserva.DATA_FI)}</td>
-            <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
-            </tr>`
+
+            if (reserva.ESTAT_RESERVA === "ACTIVA" || reserva.ESTAT_RESERVA === "PENDENT") {
+                fila += `<tr>
+                <td>${reserva.MATRICULA}</td>
+                <td>${reserva.NOM}</td>
+                <td>${formatarData(reserva.DATA_INICI)}</td>
+                <td>${formatarData(reserva.DATA_FI)}</td>
+                <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
+                <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+                <td><button onclick="modificarEstatReserva(${reserva.RESERVA_ID})">Finalitzar</button></td>
+                </tr>`
+            } else {
+                fila += `<tr>
+                <td>${reserva.MATRICULA}</td>
+                <td>${reserva.NOM}</td>
+                <td>${formatarData(reserva.DATA_INICI)}</td>
+                <td>${formatarData(reserva.DATA_FI)}</td>
+                <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
+                <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+                <td> - </button></td>
+                </tr>`
+            }
+
         }
+        comptadorConductors[reserva.NOM] = (comptadorConductors[reserva.NOM] || 0) + 1
     }
     tbodyTaulaReserves.innerHTML = fila
     pComptadorReserves.innerHTML = `${comptadorActives} actives - ${comptadorPendents} pendents
                                     - ${comptadorFinalitzades} finalitzades`
+
+    let maxNom = ""
+    let maxNum = 0
+    for (const nom in comptadorConductors) {
+        if (comptadorConductors[nom] > maxNum) {
+            maxNom = nom
+            maxNum = comptadorConductors[nom]
+        }
+    }
+    pComptadorConductor.innerHTML = `${maxNom} - ${maxNum} reserves`
+}
+
+async function modificarEstatReserva(reserva_id) {
+
+    const pMissatgeErrorModificar = document.getElementById("p_missatge_error_modificar")
+
+    const estatNou = {
+        estat_reserva: "FINALITZADA"
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/reserves/${reserva_id}`, {
+        method: 'PUT',
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(estatNou)
+    })
+
+    const dades = await resposta.json()
+
+    if (!resposta.ok) {
+        pMissatgeErrorModificar.innerText = "Error: " + dades.detail
+    } else {
+        pMissatgeErrorModificar.innerText = dades.missatge
+        await carregarReserves()
+    }
+}
+
+async function eliminarReserva(reserva_id) {
+
+    const pMissatgeErrorEliminar = document.getElementById("p_missatge_error_eliminar")
+    const resposta = await fetch(`http://127.0.0.1:8000/reserves/${reserva_id}`, {
+        method: 'DELETE'
+    })
+
+    const dades = await resposta.json()
+
+    if (!confirm("Segur que vols esborrar aquesta reserva?")) {
+        return
+    }
+
+    if (!resposta.ok) {
+        pMissatgeErrorEliminar.innerText = dades.detail
+    } else {
+        console.log(dades.missatge)
+        await carregarReserves()
+    }
+
 }
 
 let reservesGuardades = []
@@ -92,7 +185,7 @@ async function carregarReserves() {
         const resposta = await fetch("http://127.0.0.1:8000/reserves")
         const dadesReserves = await resposta.json();
 
-        pintarTaulaReserves(dadesReserves);
+        pintarTaulaReserves(dadesReserves)
 
         reservesGuardades = dadesReserves
 
@@ -188,23 +281,29 @@ async function registrarReserva() {
         estat_reserva: estatReserva
     }
 
-    if (dataFi < dataInici) {
-        pMissatgeErrorFormulari.innerHTML = "Les dates no són correctes."
+    if (dataFi < dataInici || (vehicleId == null && conductorId == null && dataInici == null
+        && dataFi == null && estatReserva == null)) {
+        pMissatgeErrorFormulari.innerHTML = "Les dades no són correctes"
         return
-    }
 
-    const resposta = await fetch("http://127.0.0.1:8000/reserves", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(novaReserva)
-    })
-
-    if (!resposta.ok) {
-        const error = await resposta.json()
-        pMissatgeErrorFormulari.innerText = error.detail
     } else {
-        const dades = await resposta.json()
-        pMissatgeErrorFormulari.innerText = dades.missatge
+        const resposta = await fetch("http://127.0.0.1:8000/reserves", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(novaReserva)
+        })
+
+        if (!resposta.ok) {
+            const error = await resposta.json()
+            pMissatgeErrorFormulari.innerText = error.detail
+        } else {
+            const dades = await resposta.json()
+            pMissatgeErrorFormulari.innerText = dades.missatge
+            inputDataInici.value = ""
+            inputDataFi.value = ""
+        }
     }
+
+    carregarReserves()
 }
 

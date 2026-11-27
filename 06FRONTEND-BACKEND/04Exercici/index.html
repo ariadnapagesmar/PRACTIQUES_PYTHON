@@ -55,6 +55,8 @@ Bloc 1: Llistar i calcular (1-4)
       <label for="input_buscador">Conductor: </label>
       <input type="text" id="input_buscador">
     </div>
+    <p id="p_missatge_error_eliminar"></p>
+    <p id="p_missatge_error_modificar"></p>
 
     <table>
       <thead>
@@ -64,6 +66,8 @@ Bloc 1: Llistar i calcular (1-4)
         <th>Data inici</th>
         <th>Data fi</th>
         <th>Estat reserva</th>
+        <th>Eliminar</th>
+        <th>Finalitzar estat</th>
       </tr>
       </thead>
       <tbody id="tbody_taula_reserves">
@@ -73,6 +77,9 @@ Bloc 1: Llistar i calcular (1-4)
     <p id="p_comptador_reserves"></p>
     <p id="p_reserves_avui"></p>
     <button id="btn_reserves_avui">Cercar reserves d'avui</button>
+
+    <h4>Conductor amb més reserves</h4>
+    <p id="p_comptador_conductor"></p>
 
     <h4>Formulari reserves</h4>
     <div>

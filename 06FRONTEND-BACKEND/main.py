@@ -275,6 +275,38 @@ def editar_dades(matricula: str, dades: VehicleUpdateModel):
     matricula_neta = matricula.upper().strip().replace(" ", "")
     return {"estat": "ok", "missatge": f"Vehicle amb matrícula {matricula_neta} actualitzat correctament"}
 
+# MODIFICAR ESTAT D'UNA RESERVA
+class ReservaUpdateModel(BaseModel):
+    estat_reserva: EstatReserva
+
+@app.put("/reserves/{reserva_id}")
+def modificar_estat_reserva(reserva_id: int, estat_reserva: ReservaUpdateModel):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
+
+        sql = "UPDATE RESERVES SET ESTAT_RESERVA = %s WHERE RESERVA_ID = %s"
+        cursor.execute(sql, (estat_reserva.estat_reserva, reserva_id))
+        connexio.commit()
+
+        files_modificades = cursor.rowcount
+
+        if files_modificades == 0:
+            connexio.rollback()
+            raise HTTPException(status_code=404, detail="Reserva no trobada.")
+
+    except mysql.connector.Error as e:
+        connexio.rollback()
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} modificada correctament"}
 # DONAR DE BAIXA UN VEHICLE
 @app.delete("/vehicles/{matricula}")
 def eliminar_vehicle(matricula: str):
@@ -304,5 +336,29 @@ def eliminar_vehicle(matricula: str):
     matricula_neta = matricula.upper().strip().replace(" ", "")
     return {"estat": "ok", "missatge": f"Vehicle amb matrícula {matricula_neta} eliminat correctament"}
 
+# ELIMINAR UNA RESERVA
+@app.delete("/reserves/{reserva_id}")
+def eliminar_reserva(reserva_id: int):
+    connexio = None
+    cursor = None
 
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
 
+        cursor.execute("DELETE FROM RESERVES WHERE RESERVA_ID = %s", (reserva_id,))
+        connexio.commit()
+
+        files_eliminades = cursor.rowcount
+
+        if files_eliminades == 0:
+            raise HTTPException(status_code=404, detail="Reserva no trobada.")
+
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} eliminada correctament"}
