@@ -239,6 +239,42 @@ def registrar_reserva(reserva: ReservaModel):
 
     return {"estat": "ok", "missatge": f"Reserva registrada amb ID: {nou_id}"}
 
+# REGISTRAR UN NOU CONDUCTOR
+class ConductorModel(BaseModel):
+    nom: str
+    carnet: str
+    telefon: str
+
+@app.post("/conductors")
+def registrar_conductor(conductor: ConductorModel):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor(dictionary=True)
+
+        sql = "INSERT INTO CONDUCTORS (NOM, CARNET, TELEFON) VALUES (%s, %s, %s)"
+        valors = (conductor.nom, conductor.carnet, conductor.telefon)
+
+        cursor.execute(sql, valors)
+        connexio.commit()
+        nou_id = cursor.lastrowid
+    except mysql.connector.Error as e:
+        connexio.rollback()
+
+        if e.errno == 1062:
+            raise HTTPException(status_code=409, detail="Aquest carnet o número de telèfon ja existeix a la base de dades")
+        else:
+            raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Conductor afegit amb ID: {nou_id}"}
+
+
 # EDITAR INFORMACIÓ D'UN VEHICLE
 class VehicleUpdateModel(BaseModel):
     estat: EstatVehicle
