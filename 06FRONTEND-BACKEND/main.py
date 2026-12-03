@@ -343,6 +343,40 @@ def modificar_estat_reserva(reserva_id: int, estat_reserva: ReservaUpdateModel):
         connexio.close()
 
     return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} modificada correctament"}
+
+# MODIFICAR EL TELÈFON D'UN CONDUCTOR
+class ConductorUpdateModel(BaseModel):
+    telefon: str
+
+@app.put("/conductors/{conductor_id}")
+def modificar_tlf_conductor(conductor_id: int, telefon: ConductorUpdateModel):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
+
+        sql = "UPDATE CONDUCTORS SET TELEFON = %s WHERE CONDUCTOR_ID = %s"
+        cursor.execute(sql, (telefon.telefon, conductor_id))
+        connexio.commit()
+
+        files_modificades = cursor.rowcount
+
+        if files_modificades == 0:
+            connexio.rollback()
+            raise HTTPException(status_code=404, detail="Conductor no trobat.")
+
+    except mysql.connector.Error as e:
+        connexio.rollback()
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Conductor amb ID {conductor_id} modificat correctament"}
+
 # DONAR DE BAIXA UN VEHICLE
 @app.delete("/vehicles/{matricula}")
 def eliminar_vehicle(matricula: str):
@@ -398,3 +432,33 @@ def eliminar_reserva(reserva_id: int):
         connexio.close()
 
     return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} eliminada correctament"}
+
+# ELIMINAR UN CONDUCTOR
+@app.delete("/conductors/{conductor_id}")
+def eliminar_conductor(conductor_id: int):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
+
+        cursor.execute("DELETE FROM CONDUCTORS WHERE CONDUCTOR_ID = %s", (conductor_id,))
+        connexio.commit()
+
+        files_eliminades = cursor.rowcount
+
+        if files_eliminades == 0:
+            raise HTTPException(status_code=404, detail="Conductor no trobat.")
+    except mysql.connector.Error as e:
+        connexio.rollback()
+
+        if e.errno == 1451:
+            raise HTTPException(status_code=409, detail="Aquest conductor té reserves i no es pot esborrar")
+        else:
+            raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Conductor amb ID {conductor_id} eliminat correctament"}

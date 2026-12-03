@@ -34,10 +34,10 @@
 
     <h4>Llistat de conductors</h4>
     <p id="p_comptador_conductors"></p>
-
     <div id="div_gran_conductors">
 
     </div>
+    <p id="p_error_eliminar"></p>
     <button id="btn_ordenar_conductors">Ordenar A-Z</button>
     <p id="p_missatge_error_div"></p>
 
@@ -45,14 +45,17 @@
     <div>
         <label for="input_nom">Nom conductor: </label>
         <input type="text" id="input_nom">
+        <span id="span_error_nom" class="error"></span>
     </div>
     <div>
         <label for="input_carnet">Carnet: </label>
         <input type="text" id="input_carnet">
+        <span id="span_error_carnet" class="error"></span>
     </div>
     <div>
         <label for="input_telefon">Número de telèfon: </label>
         <input type="text" id="input_telefon">
+        <span id="span_error_telefon" class="error"></span>
     </div>
     <p id="p_missatge_error_formulari"></p>
     <button id="btn_registrar">Afegir</button>

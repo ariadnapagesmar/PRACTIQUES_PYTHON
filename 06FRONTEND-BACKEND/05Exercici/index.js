@@ -23,12 +23,38 @@
 //  👉 🆕 Fes una funció netejarErrors() que buidi tots els <span> al començament de
 //  cada validació.
 
+// Bloc 3: Esborrar, editar i filtrar (7-9)
+
+// 7. Botó "Esborrar" a cada targeta
+//  Afegeix un botó que esborri el conductor, amb confirm(...) abans.
+//  👉 Backend: DELETE /conductors/{conductor_id}.
+//  👉 🆕 Prova d'esborrar un conductor que tingui reserves (per exemple el 1). MariaDB
+//  donarà l'error 1451 (clau forana). Converteix-lo en un 409 amb "Aquest conductor
+//  té reserves i no es pot esborrar", i que el missatge surti a la pàgina.
+//  👉 Pensa bé l'ordre: la pregunta de confirm ha d'anar abans del fetch.
+
+// 8. Editar el telèfon a la mateixa targeta
+//  Afegeix un botó "Editar" que canviï el telèfon de la targeta per un <input> i el
+//  botó per "Guardar". En guardar, fa el PUT i repinta.
+//  👉 Backend: PUT /conductors/{conductor_id} que actualitzi el telèfon (model Pydantic
+//  amb només el telèfon).
+//  👉 🆕 Necessites saber quina targeta s'està editant. Guarda-ho en una variable
+//  fora de la funció, per exemple let idEditant = null, i dins del bucle de pintar
+//  fes un if (conductor.CONDUCTOR_ID === idEditant). Segur que et recorda al que
+//  vas fer amb l'estat "editant" a la FitnessApp.
+
+// 9. Cercador en viu que no es perd
+//  Afegeix un <input> que filtri per nom mentre escrius. Ha de seguir funcionant
+//  després d'afegir, editar o esborrar (si hi ha text escrit, la llista repintada ha
+//  de continuar filtrada).
+//  👉 🆕 Fes una sola funció aplicarFiltres() que llegeixi el valor de l'input i les
+//  dades guardades, filtri i cridi pintarConductors. Totes les altres funcions, quan
+//  acabin, criden aquesta en lloc de pintar directament.
+
 const divGranConductors = document.getElementById("div_gran_conductors")
 let pMissatgeErrorDiv = document.getElementById("p_missatge_error_div")
 
 const pComptadorConductors = document.getElementById("p_comptador_conductors")
-
-
 
 function pintarConductors(llista) {
 
@@ -47,15 +73,18 @@ function pintarConductors(llista) {
             <p style="color: red"><strong>Nom: </strong>${conductor.NOM}</p>
             <p><strong>Carnet: </strong>${conductor.CARNET}</p>
             <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
+            <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID})">Eliminar</button>
+            <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
             </div>`
         } else {
             fila += `<div class="targeta">
             <p><strong>Nom: </strong>${conductor.NOM}</p>
             <p><strong>Carnet: </strong>${conductor.CARNET}</p>
             <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
+            <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID}">Eliminar</button>
+            <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
             </div>`
         }
-
         comptadorConductors += 1
 
     }
@@ -70,6 +99,37 @@ btnOrdenarConductors.addEventListener("click", () => {
 
     pintarConductors(conductorsOrdenats)
 })
+
+let idEditar = null
+
+async function modificarTlfConductor(conductor_id) {
+    idEditar = conductor_id
+    pintarConductors(conductorsGuardats)
+
+
+}
+
+let pErrorEliminar = document.getElementById("p_error_eliminar")
+
+async function eliminarConductor(conductor_id) {
+
+    if (!confirm("Segur que vols esborrar el conductor amb ID " + conductor_id + "?")) {
+        return
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/conductors/${conductor_id}`, {
+        method: "DELETE"
+    })
+
+    if (!resposta.ok) {
+        const error = await resposta.json()
+        pErrorEliminar.innerHTML = error.detail
+    } else {
+        const dades = await resposta.json()
+        pErrorEliminar.innerHTML = dades.missatge
+        await carregarConductors()
+    }
+}
 
 let conductorsGuardats = []
 
@@ -93,16 +153,28 @@ const btnRegistrar = document.getElementById("btn_registrar")
 btnRegistrar.addEventListener("click", (registrarConductors))
 
 let pMissatgeErrorFormulari = document.getElementById("p_missatge_error_formulari")
+let spanNom = document.getElementById("span_error_nom")
+let spanCarnet = document.getElementById("span_error_carnet")
+let spanTelefon = document.getElementById("span_error_telefon")
+
+
+function netejarErrors() {
+    spanNom.innerHTML = ""
+    spanCarnet.innerHTML = ""
+    spanTelefon.innerHTML = ""
+}
 
 async function registrarConductors() {
+
+    netejarErrors()
 
     const inputNom = document.getElementById("input_nom")
     const inputCarnet = document.getElementById("input_carnet")
     const inputTelefon = document.getElementById("input_telefon")
 
-    const nomNou = inputNom.value
-    const carnetNou = inputCarnet.value
-    const telefonNou = inputTelefon.value
+    const nomNou = inputNom.value.trim()
+    const carnetNou = inputCarnet.value.trim()
+    const telefonNou = inputTelefon.value.trim()
 
     const nouConductor = {
         nom: nomNou,
@@ -110,14 +182,16 @@ async function registrarConductors() {
         telefon: telefonNou
     }
 
-    if ((inputNom.value.trim() === "" || inputCarnet.value.trim() === "" || inputTelefon.value.trim() === "") ||
-        (inputCarnet.value.length !== 9 || !/^\d{9}$/.test(inputTelefon.value))) {
-
-        pMissatgeErrorFormulari.innerHTML = "El número de telèfon o el carnet no són correctes."
+    if (inputNom.value === "") {
+        spanNom.innerHTML = "No pots deixar el camp del nom buit."
         return
-
+    } else if (inputCarnet.value === "" || inputCarnet.value.length !== 9) {
+        spanCarnet.innerHTML = "Aquest carnet de conduir no és vàlid."
+        return
+    } else if (inputTelefon.value === "" || !/^\d{9}$/.test(inputTelefon.value)) {
+        spanTelefon.innerHTML = "Aquest número de telèfon no és vàlid."
+        return
     } else {
-
         const resposta = await fetch("http://127.0.0.1:8000/conductors", {
             method: "POST",
             headers: {"Content-Type": "application/json"},
@@ -134,7 +208,6 @@ async function registrarConductors() {
             inputCarnet.value = ""
             inputTelefon.value = ""
         }
-
     }
 
     carregarConductors()
