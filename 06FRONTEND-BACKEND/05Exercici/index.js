@@ -68,25 +68,35 @@ function pintarConductors(llista) {
 
     for (const conductor of llista) {
 
-        if (comptadorConductorsRepetits[conductor.NOM] > 1) {
+        if (idEditar === conductor.CONDUCTOR_ID) {
             fila += `<div class="targeta">
-            <p style="color: red"><strong>Nom: </strong>${conductor.NOM}</p>
-            <p><strong>Carnet: </strong>${conductor.CARNET}</p>
-            <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
-            <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID})">Eliminar</button>
-            <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
-            </div>`
+                <p><strong>Nom: </strong>${conductor.NOM}</p>
+                <p><strong>Carnet: </strong>${conductor.CARNET}</p>
+                <p><strong>Telèfon: </strong><input type="text" id="input_tlf" value="${conductor.TELEFON}"></p>
+                <button onclick="guardarTelefon(${conductor.CONDUCTOR_ID})">Guardar</button>
+                <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID})">Eliminar</button>
+                </div>`
         } else {
-            fila += `<div class="targeta">
-            <p><strong>Nom: </strong>${conductor.NOM}</p>
-            <p><strong>Carnet: </strong>${conductor.CARNET}</p>
-            <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
-            <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID}">Eliminar</button>
-            <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
-            </div>`
+
+            if (comptadorConductorsRepetits[conductor.NOM] > 1) {
+                fila += `<div class="targeta">
+                <p style="color: red"><strong>Nom: </strong>${conductor.NOM}</p>
+                <p><strong>Carnet: </strong>${conductor.CARNET}</p>
+                <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
+                <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
+                <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID})">Eliminar</button>
+                </div>`
+            } else {
+                fila += `<div class="targeta">
+                <p><strong>Nom: </strong>${conductor.NOM}</p>
+                <p><strong>Carnet: </strong>${conductor.CARNET}</p>
+                <p><strong>Telèfon: </strong>${conductor.TELEFON}</p>
+                <button onclick="modificarTlfConductor(${conductor.CONDUCTOR_ID})">Editar</button>
+                <button onclick="eliminarConductor(${conductor.CONDUCTOR_ID})">Eliminar</button>
+                </div>`
+            }
         }
         comptadorConductors += 1
-
     }
 
     divGranConductors.innerHTML = fila
@@ -105,6 +115,32 @@ let idEditar = null
 async function modificarTlfConductor(conductor_id) {
     idEditar = conductor_id
     pintarConductors(conductorsGuardats)
+
+}
+
+let pErrorModificar = document.getElementById("p_error_modificar")
+
+async function guardarTelefon(conductor_id) {
+
+    const nouTelefon = {
+        telefon: document.getElementById("input_tlf").value
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/conductors/${conductor_id}`,{
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(nouTelefon)
+    })
+
+    const dades = await resposta.json()
+
+    if (!resposta.ok) {
+        pErrorModificar.innerText = "Error: " + dades.detail
+    } else {
+        pErrorModificar.innerText = dades.missatge
+        idEditar = null
+        await carregarConductors()
+    }
 
 }
 
