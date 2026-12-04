@@ -106,7 +106,6 @@ async function modificarTlfConductor(conductor_id) {
     idEditar = conductor_id
     pintarConductors(conductorsGuardats)
 
-
 }
 
 let pErrorEliminar = document.getElementById("p_error_eliminar")
