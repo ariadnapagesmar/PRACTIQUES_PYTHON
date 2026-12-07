@@ -51,9 +51,19 @@
 //  dades guardades, filtri i cridi pintarConductors. Totes les altres funcions, quan
 //  acabin, criden aquesta en lloc de pintar directament.
 
+//Bloc 4: Dues dades relacionades (10)
+
+// 10. Fitxa del conductor
+//  En clicar una targeta, mostra a sota les reserves d'aquell conductor (matrícula,
+//  inici, fi i estat). Si no en té cap, mostra "Aquest conductor no té reserves".
+//  👉 🆕 Reaprofita GET /reserves (ja porta CONDUCTOR_ID pel JOIN) i filtra al JS per
+//  l'ID de la targeta clicada. Per saber quina és, usa data-id com a l'exercici 9 de
+//  reserves.
+//  👉 Si se't fa gran, escriu els passos en comentaris abans de programar-ho.
+
 const divGranConductors = document.getElementById("div_gran_conductors")
 let pMissatgeErrorDiv = document.getElementById("p_missatge_error_div")
-
+let ordenat = false
 const pComptadorConductors = document.getElementById("p_comptador_conductors")
 
 function pintarConductors(llista) {
@@ -105,16 +115,44 @@ function pintarConductors(llista) {
 
 const btnOrdenarConductors = document.getElementById("btn_ordenar_conductors")
 btnOrdenarConductors.addEventListener("click", () => {
-    const conductorsOrdenats = conductorsGuardats.sort((a, b) => a.NOM.localeCompare(b.NOM))
-
-    pintarConductors(conductorsOrdenats)
+    ordenat = true
+    aplicarFiltres()
 })
+
+function aplicarFiltres() {
+    // 1. llegir el text del buscador (inputBuscador.value en minúscules)
+
+    const inputBuscadorEscrit = inputBuscador.value.toLowerCase()
+
+    // 2. crear una llista buida: const conductorsFiltrats = []
+
+    const conductorsFiltrats = []
+
+    // 3. bucle sobre conductorsGuardats: si el nom compleix, fer push
+
+    for (const conductor of conductorsGuardats) {
+        if (inputBuscadorEscrit === "" || conductor.NOM.toLowerCase().startsWith(inputBuscadorEscrit)) {
+            conductorsFiltrats.push(conductor)
+        }
+    }
+
+    // 4. si ordenat === true, ordenar conductorsFiltrats
+    //    (és una llista nova, així que aquí sí pots fer .sort directament)
+
+    if (ordenat === true) {
+    conductorsFiltrats.sort((a, b) => a.NOM.localeCompare(b.NOM))
+    }
+
+    // 5. pintarConductors(conductorsFiltrats)
+
+    pintarConductors(conductorsFiltrats)
+}
 
 let idEditar = null
 
 async function modificarTlfConductor(conductor_id) {
     idEditar = conductor_id
-    pintarConductors(conductorsGuardats)
+    aplicarFiltres()
 
 }
 
@@ -174,8 +212,8 @@ async function carregarConductors() {
         const resposta = await fetch("http://127.0.0.1:8000/conductors")
         const dadesConductors = await resposta.json()
 
-        pintarConductors(dadesConductors)
         conductorsGuardats = dadesConductors
+        aplicarFiltres(dadesConductors)
 
     } catch (error) {
         pMissatgeErrorDiv.innerHTML = "No s'ha pogut connectar amb el servidor.<br>" + error
@@ -183,6 +221,9 @@ async function carregarConductors() {
 }
 
 carregarConductors()
+
+const inputBuscador = document.getElementById("input_buscador")
+inputBuscador.addEventListener("input", aplicarFiltres)
 
 const btnRegistrar = document.getElementById("btn_registrar")
 btnRegistrar.addEventListener("click", (registrarConductors))
