@@ -351,3 +351,45 @@ import random
 numero_aleatori = random.uniform(1.0, 10.0)
 
 print(f"El número decimal aleatori generat és: {numero_aleatori}")
+
+# MÉS TEORIA I EXPLICACIONS
+
+# 1) Com puc retallar un String en Python?
+
+# Es fa amb el slicing (retallar amb claudàtors). La idea és indicar des d'on fins on
+# vols agafar:
+
+paraula = "hola"
+retallada = paraula[0:2]
+print(retallada)   # ho
+
+# Com funciona [inici:final]
+
+# L'inici és la posició on comences (compta des de 0).
+# El final és la posició on t'aturas, però aquesta no s'inclou.
+
+# Cada lletra té una posició:
+#  h  o  l  a
+#  0  1  2  3
+
+# Per tant paraula[0:2] agafa les posicions 0 i 1 (la "h" i la "o"), i s'atura
+# abans d'arribar a la 2.
+
+# Dos tallats més habituals
+
+paraula[:2]    # "ho"  -> si no poses inici, comença des del principi
+paraula[2:]    # "la"  -> si no poses final, arriba fins al final
+
+# Fixa't que paraula[:2] i paraula[2:] són complementàries: juntes
+# tornen a formar la paraula sencera.
+
+# Un detall important!!!
+# Els strings en Python no es poden modificar, així que el slicing no
+# canvia la variable original: et crea un string nou. Si vols quedar-te'l,
+# l'has de guardar en una variable (com retallada a dalt) o reassignar-lo
+# a paraula.
+
+
+
+
+
