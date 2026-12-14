@@ -45,7 +45,6 @@ class EstatVehicle(str, Enum):
     DISPONIBLE = "DISPONIBLE"
     OCUPAT = "OCUPAT"
     EN_TALLER = "EN TALLER"
-    INACTIU = "INACTIU"
 
 class VehicleModel(BaseModel):
     matricula: str
@@ -89,8 +88,8 @@ class VehicleUpdateModel(BaseModel):
     estat: EstatVehicle
     quilometratge: int
 
-@app.put("/vehicles/{matricula}")
-def editar_dades(matricula: str, dades: VehicleUpdateModel):
+@app.put("/vehicles/{vehicle_id}")
+def editar_dades(vehicle_id: int, dades: VehicleUpdateModel):
     connexio = None
     cursor = None
 
@@ -98,9 +97,8 @@ def editar_dades(matricula: str, dades: VehicleUpdateModel):
         connexio = connectar_bd()
         cursor = connexio.cursor()
 
-        sql = "UPDATE VEHICLES SET ESTAT = %s, QUILOMETRATGE = %s WHERE MATRICULA = %s"
-        cursor.execute(sql,(dades.estat, dades.quilometratge,
-                            matricula.upper().strip().replace(" ", "")))
+        sql = "UPDATE VEHICLES SET ESTAT = %s, QUILOMETRATGE = %s WHERE VEHICLE_ID = %s"
+        cursor.execute(sql,(dades.estat, dades.quilometratge, vehicle_id,))
         connexio.commit()
 
         files_modificades = cursor.rowcount
@@ -117,12 +115,11 @@ def editar_dades(matricula: str, dades: VehicleUpdateModel):
         cursor.close()
         connexio.close()
 
-    matricula_neta = matricula.upper().strip().replace(" ", "")
-    return {"estat": "ok", "missatge": f"Vehicle amb matrícula {matricula_neta} actualitzat correctament"}
+    return {"estat": "ok", "missatge": f"Vehicle amb ID {vehicle_id} actualitzat correctament"}
 
 # DONAR DE BAIXA UN VEHICLE
-@app.delete("/vehicles/{matricula}")
-def eliminar_vehicle(matricula: str):
+@app.delete("/vehicles/{vehicle_id}")
+def eliminar_vehicle(vehicle_id: int):
     connexio = None
     cursor = None
 
@@ -130,8 +127,7 @@ def eliminar_vehicle(matricula: str):
         connexio = connectar_bd()
         cursor = connexio.cursor()
 
-        cursor.execute("DELETE FROM VEHICLES WHERE MATRICULA = %s",
-                       (matricula.upper().strip().replace(" ", ""),))
+        cursor.execute("DELETE FROM VEHICLES WHERE VEHICLE_ID = %s", (vehicle_id,))
         connexio.commit()
 
         files_eliminades = cursor.rowcount
@@ -140,14 +136,17 @@ def eliminar_vehicle(matricula: str):
             raise HTTPException(status_code=404, detail="Vehicle no trobat.")
 
     except mysql.connector.Error as e:
-        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+        connexio.rollback()
+        if e.errno == 1451:
+            raise HTTPException(status_code=409, detail="Aquest vehicle té reserves i no es pot esborrar")
+        else:
+            raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
 
     finally:
         cursor.close()
         connexio.close()
 
-    matricula_neta = matricula.upper().strip().replace(" ", "")
-    return {"estat": "ok", "missatge": f"Vehicle amb matrícula {matricula_neta} eliminat correctament"}
+    return {"estat": "ok", "missatge": f"Vehicle amb ID {vehicle_id} eliminat correctament"}
 
 
 

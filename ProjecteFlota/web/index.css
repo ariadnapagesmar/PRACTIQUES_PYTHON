@@ -1,0 +1,11 @@
+#div_llistat_vehicles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.targeta {
+    border: 1px solid grey;
+    padding: 12px;
+    border-radius: 8px;
+}

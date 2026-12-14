@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projecte flota</title>
+    <link rel="stylesheet" href="index.css">
+  </head>
+  <body>
+
+    <h3>Llistat de vehicles</h3>
+    <p id="p_error_llistat"></p>
+    <div id="div_llistat_vehicles">
+
+    </div>
+    <p id="p_error_eliminar_vehicle"></p>
+
+    <h4>Formulari per registrar un nou vehicle</h4>
+    <div>
+      <label for="input_matricula">Matrícula: </label>
+      <input type="text" id="input_matricula">
+    </div>
+    <div>
+      <label for="input_marca">Marca: </label>
+      <input type="text" id="input_marca">
+    </div>
+    <div>
+      <label for="input_model">Model: </label>
+      <input type="text" id="input_model">
+    </div>
+    <div>
+      <label for="select_estat">Estat: </label>
+      <select name="select_estat" id="select_estat">
+        <option value=""></option>
+        <option value="DISPONIBLE">Disponible</option>
+        <option value="OCUPAT">Ocupat</option>
+        <option value="EN TALLER">En taller</option>
+      </select>
+    </div>
+    <div>
+      <label for="input_quilometratge">Quilometratge: </label>
+      <input type="number" id="input_quilometratge">
+    </div>
+    <p id="p_error_formulari"></p>
+    <button id="btn_registrar_vehicle">Registrar</button>
+
+    <script src="index.js"></script>
+  </body>
+</html>
