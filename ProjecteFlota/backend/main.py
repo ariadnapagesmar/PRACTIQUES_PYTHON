@@ -137,6 +137,7 @@ def eliminar_vehicle(vehicle_id: int):
 
     except mysql.connector.Error as e:
         connexio.rollback()
+
         if e.errno == 1451:
             raise HTTPException(status_code=409, detail="Aquest vehicle té reserves i no es pot esborrar")
         else:

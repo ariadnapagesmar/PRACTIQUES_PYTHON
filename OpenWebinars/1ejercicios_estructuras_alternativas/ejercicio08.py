@@ -4,3 +4,14 @@
 # debe imprimir 'POSIBLE'. Si no se cumplen dichas condiciones se debe mostrar
 # 'NO ACEPTADA'.
 
+nota = int(input("Escriu la teva nota: "))
+edat = int(input("Escriu la teva edat: "))
+sexe = input("Escriu M si ets sexe masculí, o F si ets sexe femení: ").upper()
+
+if nota >= 5 and edat >= 18:
+    if sexe == "F":
+        print("ACCEPTADA")
+    elif sexe == "M":
+        print("POSIBLE")
+else:
+    print("NO ACCEPTADA")

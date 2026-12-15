@@ -14,20 +14,40 @@ function pintarVehicles(llista) {
             colorEstat = "color: orange"
         }
 
-        fila += `<div class="targeta">
+        if (idEditar === vehicle.VEHICLE_ID) {
+            fila += `<div class="targeta">
+            <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
+            <p><strong>Marca: </strong>${vehicle.MARCA}</p>
+            <p><strong>Model: </strong>${vehicle.MODEL}</p>
+            <p style="${colorEstat}"><strong>Estat: </strong><select name="select_editar_estat" id="select_editar_estat">
+                <option value=""></option>
+                <option value="DISPONIBLE">Disponible</option>
+                <option value="OCUPAT">Ocupat</option>
+                <option value="EN TALLER">En taller</option>
+            </select></p>
+            <p><strong>Quilometratge: </strong><input type="number" id="input_editar_quilometratge" value="${vehicle.QUILOMETRATGE}"></p>
+            <button onclick="guardarDadesVehicle(${vehicle.VEHICLE_ID})">Guardar</button>
+            <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
+            </div>`
+        } else {
+            fila += `<div class="targeta">
             <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
             <p><strong>Marca: </strong>${vehicle.MARCA}</p>
             <p><strong>Model: </strong>${vehicle.MODEL}</p>
             <p style="${colorEstat}"><strong>Estat: </strong>${vehicle.ESTAT}</p>
             <p><strong>Quilometratge: </strong>${vehicle.QUILOMETRATGE} km</p>
+            <button onclick="modificarDadesVehicle(${vehicle.VEHICLE_ID})">Editar</button>
             <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
             </div>`
+        }
+
     }
 
     divLlistatVehicles.innerHTML = fila
 }
 
 let pErrorLlistatVehicles = document.getElementById("p_error_llistat")
+let vehiclesGuardats = []
 
 async function carregarVehicles() {
 
@@ -36,6 +56,7 @@ async function carregarVehicles() {
         const dadesVehicles = await resposta.json()
 
         pintarVehicles(dadesVehicles)
+        vehiclesGuardats = dadesVehicles
     } catch (error) {
         pErrorLlistatVehicles.innerHTML = "No s'ha pogut connectar amb el servidor.<br>" + error
     }
@@ -120,5 +141,35 @@ async function eliminarVehicle(vehicle_id) {
     }
 }
 
+let idEditar = null
 
+async function modificarDadesVehicle(vehicle_id) {
 
+    idEditar = vehicle_id
+    pintarVehicles(vehiclesGuardats)
+}
+
+async function guardarDadesVehicle(vehicle_id) {
+
+    const novesDades = {
+        estat: document.getElementById("select_editar_estat").value,
+        quilometratge: Number(document.getElementById("input_editar_quilometratge").value)
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/vehicles/${vehicle_id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(novesDades)
+    })
+
+    const dades = await resposta.json()
+    const pErrorEditarVehicle = document.getElementById("p_error_eliminar_vehicle")
+
+    if (!resposta.ok) {
+        pErrorEditarVehicle.innerHTML = "Error: " + dades.detail
+    } else {
+        pErrorEditarVehicle.innerHTML = dades.missatge
+        idEditar = null
+        await carregarVehicles()
+    }
+}

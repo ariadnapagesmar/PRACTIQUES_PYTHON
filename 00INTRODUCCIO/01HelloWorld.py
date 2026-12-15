@@ -163,7 +163,7 @@ print(frutas2[1])  #x Imprime "banana"
 print(frutas2[2])  # Imprime "naranja"
 
 
-# METODES DE LLISTES (exemple)
+# MÈTODES DE LLISTES (exemple)
 
 frutas2.append("pera")
 print(frutas2)  # Imprime ["manzana", "banana", "naranja", "pera"]
