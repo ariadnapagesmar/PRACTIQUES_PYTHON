@@ -1,3 +1,5 @@
+import datetime
+
 from fastapi import FastAPI, HTTPException
 import mysql.connector
 from pydantic import BaseModel
@@ -18,7 +20,8 @@ def connectar_bd():
         host="localhost",
         user="root",
         password="",
-        database="flota_empresa_bd"
+        database="flota_empresa_bd",
+        client_flags = [mysql.connector.ClientFlag.FOUND_ROWS]
     )
 
 # LLISTAR ELS VEHICLES
@@ -31,6 +34,44 @@ def llistar_vehicles():
         connexio = connectar_bd()
         cursor = connexio.cursor(dictionary=True)
         cursor.execute("SELECT * FROM VEHICLES")
+        resultats = cursor.fetchall()
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return resultats
+
+# LLISTAR ELS CONDUCTORS
+@app.get("/conductors")
+def llistar_conductors():
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM CONDUCTORS")
+        resultats = cursor.fetchall()
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return resultats
+
+# LLISTAR RESERVES
+@app.get("/reserves")
+def llistar_reserves():
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM CONDUCTORS JOIN RESERVES USING (CONDUCTOR_ID) JOIN VEHICLES USING (VEHICLE_ID)")
         resultats = cursor.fetchall()
     except mysql.connector.Error as e:
         raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
@@ -82,6 +123,44 @@ def registrar_vehicle(vehicle: VehicleModel):
         connexio.close()
 
     return {"estat": "ok", "missatge": f"Vehicle afegit amb ID: {nou_id}"}
+
+# REGISTRAR NOVA RESERVA
+class EstatReserva(str, Enum):
+    ACTIVA = "ACTIVA"
+    PENDENT = "PENDENT"
+    FINALITZADA = "FINALITZADA"
+
+class ReservaModel(BaseModel):
+    vehicle_id: int
+    conductor_id: int
+    data_inici: datetime.datetime
+    data_fi: datetime.datetime
+    estat_reserva: EstatReserva
+
+@app.post("/reserves")
+def registrar_reserva(reserva: ReservaModel):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor(dictionary=True)
+
+        sql = "INSERT INTO RESERVES (VEHICLE_ID, CONDUCTOR_ID, DATA_INICI, DATA_FI, ESTAT_RESERVA) VALUES (%s, %s, %s, %s, %s)"
+        valors = (reserva.vehicle_id, reserva.conductor_id, reserva.data_inici, reserva.data_fi, reserva.estat_reserva)
+        cursor.execute(sql, valors)
+        connexio.commit()
+        nou_id = cursor.lastrowid
+
+    except mysql.connector.Error as e:
+        connexio.rollback()
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Reserva afegida amb ID: {nou_id}"}
 
 # EDITAR INFORMACIÓ D'UN VEHICLE
 class VehicleUpdateModel(BaseModel):

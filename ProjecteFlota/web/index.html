@@ -44,6 +44,56 @@
     <p id="p_error_formulari"></p>
     <button id="btn_registrar_vehicle">Registrar</button>
 
+    <h2>Llistat de reserves</h2>
+    <table>
+      <thead>
+      <tr>
+        <th>Vehicle</th>
+        <th>Conductor</th>
+        <th>Data inici</th>
+        <th>Data fi</th>
+        <th>Estat reserva</th>
+      </tr>
+      </thead>
+      <tbody id="tbody_reserves">
+
+      </tbody>
+    </table>
+    <p id="p_error_taula_reserves"></p>
+
+    <h3>Formulari per fer una reserva</h3>
+    <div>
+      <label for="select_vehicle">Vehicle: </label>
+      <select name="select_vehicle" id="select_vehicle">
+
+      </select>
+    </div>
+    <div>
+      <label for="select_conductor">Conductor: </label>
+      <select name="select_conductor" id="select_conductor">
+
+      </select>
+    </div>
+    <div>
+      <label for="input_data_inici">Data inici: </label>
+      <input type="datetime-local" id="input_data_inici">
+    </div>
+    <div>
+      <label for="input_data_fi">Data fi: </label>
+      <input type="datetime-local" id="input_data_fi">
+    </div>
+    <div>
+      <label for="select_estat_reserva">Estat reserva: </label>
+      <select name="select_estat_reserva" id="select_estat_reserva">
+        <option value=""></option>
+        <option value="ACTIVA">Activa</option>
+        <option value="PENDENT">Pendent</option>
+        <option value="FINALITZADA">Finalitzada</option>
+      </select>
+    </div>
+    <button id="btn_reservar">Reservar</button>
+    <p id="p_error_formulari_reserves"></p>
+
     <script src="index.js"></script>
   </body>
 </html>

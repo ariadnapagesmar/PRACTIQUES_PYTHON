@@ -173,3 +173,140 @@ async function guardarDadesVehicle(vehicle_id) {
         await carregarVehicles()
     }
 }
+
+function formatarData(data) {
+    return new Date(data).toLocaleDateString('ca-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+const tbodyReserves = document.getElementById("tbody_reserves")
+
+function pintarReserves(dades) {
+
+    let fila = ""
+    let color = "black"
+
+    for (const reserva of dades) {
+        if (reserva.ESTAT_RESERVA === "ACTIVA") {
+            color = "green"
+        } else if (reserva.ESTAT_RESERVA === "FINALITZADA") {
+            color = "gray"
+        } else if (reserva.ESTAT_RESERVA === "PENDENT") {
+            color = "orange"
+        }
+
+        fila += `<tr>
+        <td>${reserva.MATRICULA}</td>
+        <td>${reserva.NOM}</td>
+        <td>${formatarData(reserva.DATA_INICI)}</td>
+        <td>${formatarData(reserva.DATA_FI)}</td>
+        <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
+        </tr>`
+    }
+    tbodyReserves.innerHTML = fila
+}
+
+let pErrorTaulaReserves = document.getElementById("p_error_taula_reserves")
+
+async function carregarReserves() {
+
+    try {
+        const resposta = await fetch(`http://127.0.0.1:8000/reserves`)
+        const dades = await resposta.json()
+
+        pintarReserves(dades)
+
+    } catch (error) {
+        pErrorTaulaReserves.innerHTML = "No s'ha pogut connectar amb el servidor.<br>" + error
+    }
+}
+
+carregarReserves()
+
+async function omplirSelectReserves() {
+
+    const respostaVehicles = await fetch(`http://127.0.0.1:8000/vehicles`)
+    const respostaConductors = await fetch(`http://127.0.0.1:8000/conductors`)
+    const llistaVehicles = await respostaVehicles.json()
+    const llistaConductors = await respostaConductors.json()
+
+    const selectVehicle = document.getElementById("select_vehicle")
+    const selectConductor = document.getElementById("select_conductor")
+
+    let optionVehicle = ""
+    let optionConductor = ""
+
+    for (const vehicle of llistaVehicles) {
+        optionVehicle += `<option value="${vehicle.VEHICLE_ID}">${vehicle.MATRICULA}</option>`
+    }
+
+    for (const conductor of llistaConductors) {
+        optionConductor += `<option value="${conductor.CONDUCTOR_ID}">${conductor.NOM}</option>`
+    }
+
+    selectVehicle.innerHTML = optionVehicle
+    selectConductor.innerHTML = optionConductor
+
+}
+
+omplirSelectReserves()
+
+let pErrorFormulariReserves = document.getElementById("p_error_formulari_reserves")
+
+async function registrarReserva() {
+
+    const selectVehicle = document.getElementById("select_vehicle")
+    const selectConductor = document.getElementById("select_conductor")
+    const inputDataInici = document.getElementById("input_data_inici")
+    const inputDataFi = document.getElementById("input_data_fi")
+    const selectEstatReserva = document.getElementById("select_estat_reserva")
+
+    const vehicleId = selectVehicle.value
+    const conductorId = selectConductor.value
+    const dataInici = inputDataInici.value
+    const dataFi = inputDataFi.value
+    const estatReserva = selectEstatReserva.value
+
+    const novaReserva = {
+        vehicle_id: Number(vehicleId),
+        conductor_id: Number(conductorId),
+        data_inici: dataInici,
+        data_fi: dataFi,
+        estat_reserva: estatReserva
+    }
+
+    if (dataFi < dataInici || vehicleId === "" || conductorId === "" || dataInici === ""
+        || dataFi === "" || estatReserva === "") {
+        pErrorFormulariReserves.innerHTML = "Les dades no són vàlides. Torna-ho a intentar."
+        return
+
+    } else {
+        const resposta = await fetch("http://127.0.0.1:8000/reserves", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(novaReserva)
+        })
+
+        if (!resposta.ok) {
+            const error = await resposta.json()
+            pErrorFormulariReserves.innerHTML = error.detail
+        } else {
+            const dades = await resposta.json()
+            pErrorFormulariReserves.innerHTML = dades.missatge
+            inputDataInici.value = ""
+            inputDataFi.value = ""
+            selectEstatReserva.value = ""
+        }
+    }
+
+    carregarReserves()
+
+}
+
+const btnReservar = document.getElementById("btn_reservar")
+btnReservar.addEventListener("click", registrarReserva)
