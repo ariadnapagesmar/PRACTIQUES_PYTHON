@@ -136,7 +136,7 @@ async function eliminarVehicle(vehicle_id) {
         pErrorEliminarVehicle.innerHTML = dades.detail
     } else {
         console.log(dades.missatge)
-        pErrorEliminarVehicle.innerHTML = ""
+        pErrorEliminarVehicle.innerHTML = dades.missatge
         await carregarVehicles()
     }
 }
@@ -185,6 +185,7 @@ function formatarData(data) {
 }
 
 const tbodyReserves = document.getElementById("tbody_reserves")
+let reservesGuardades = []
 
 function pintarReserves(dades) {
 
@@ -200,13 +201,34 @@ function pintarReserves(dades) {
             color = "orange"
         }
 
-        fila += `<tr>
-        <td>${reserva.MATRICULA}</td>
-        <td>${reserva.NOM}</td>
-        <td>${formatarData(reserva.DATA_INICI)}</td>
-        <td>${formatarData(reserva.DATA_FI)}</td>
-        <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
-        </tr>`
+        if (idEditarReserva === reserva.RESERVA_ID) {
+            fila += `<tr>
+            <td>${reserva.MATRICULA}</td>
+            <td>${reserva.NOM}</td>
+            <td>${formatarData(reserva.DATA_INICI)}</td>
+            <td>${formatarData(reserva.DATA_FI)}</td>
+            <td><select name="select_modificar_reserva" id="select_modificar_reserva">
+                <option value=""></option>
+                <option value="ACTIVA">Activa</option>
+                <option value="PENDENT">Pendent</option>
+                <option value="FINALITZADA">Finalitzada</option>
+            </select></td>
+            <td><button onclick="guardarEstatReserva(${reserva.RESERVA_ID})">Guardar</button></td>
+            <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+            </tr>`
+        } else {
+            fila += `<tr>
+            <td>${reserva.MATRICULA}</td>
+            <td>${reserva.NOM}</td>
+            <td>${formatarData(reserva.DATA_INICI)}</td>
+            <td>${formatarData(reserva.DATA_FI)}</td>
+            <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
+            <td><button onclick="modificarEstatReserva(${reserva.RESERVA_ID})">Editar</button></td>
+            <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+            </tr>`
+        }
+
+        
     }
     tbodyReserves.innerHTML = fila
 }
@@ -219,6 +241,7 @@ async function carregarReserves() {
         const resposta = await fetch(`http://127.0.0.1:8000/reserves`)
         const dades = await resposta.json()
 
+        reservesGuardades = dades
         pintarReserves(dades)
 
     } catch (error) {
@@ -310,3 +333,64 @@ async function registrarReserva() {
 
 const btnReservar = document.getElementById("btn_reservar")
 btnReservar.addEventListener("click", registrarReserva)
+
+async function eliminarReserva(reserva_id) {
+
+    if (!confirm("Segur que vols esborrar aquesta reserva?")) {
+        return
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/reserves/${reserva_id}`, {
+        method: "DELETE",
+    })
+
+    const dades = await resposta.json()
+
+    if (!resposta.ok) {
+        pErrorTaulaReserves.innerHTML = dades.detail
+    } else {
+        pErrorTaulaReserves.innerHTML = dades.missatge
+        await carregarReserves()
+    }
+
+}
+
+let idEditarReserva = ""
+async function modificarEstatReserva(reserva_id) {
+
+    idEditarReserva = reserva_id
+    pintarReserves(reservesGuardades)
+
+}
+
+async function guardarEstatReserva(reserva_id) {
+    
+    const reservaModificada = {
+        estat_reserva: document.getElementById("select_modificar_reserva").value
+    }
+
+    const resposta = await fetch(`http://127.0.0.1:8000/reserves/${reserva_id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(reservaModificada)
+    })
+
+    const dades = await resposta.json()
+
+    if (!resposta.ok) {
+        pErrorTaulaReserves.innerHTML = "Error: " + dades.detail
+    } else {
+        pErrorTaulaReserves.innerHTML = dades.missatge
+        idEditarReserva = ""
+        await carregarReserves()
+    }
+}
+
+
+
+
+
+
+
+
+

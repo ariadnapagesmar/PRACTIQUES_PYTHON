@@ -196,6 +196,39 @@ def editar_dades(vehicle_id: int, dades: VehicleUpdateModel):
 
     return {"estat": "ok", "missatge": f"Vehicle amb ID {vehicle_id} actualitzat correctament"}
 
+# MODIFICAR ESTAT RESERVA
+class ReservaUpdateModel(BaseModel):
+    estat_reserva: EstatReserva
+
+@app.put("/reserves/{reserva_id}")
+def modificar_estat_reserva(reserva_id: int, reserva: ReservaUpdateModel):
+    connexio = None
+    cursor = None
+
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
+
+        sql = "UPDATE RESERVES SET ESTAT_RESERVA = %s WHERE RESERVA_ID = %s"
+        cursor.execute(sql, (reserva.estat_reserva, reserva_id))
+        connexio.commit()
+
+        files_modificades = cursor.rowcount
+
+        if files_modificades == 0:
+            connexio.rollback()
+            raise HTTPException(status_code=404, detail="Reserva no trobada.")
+
+    except mysql.connector.Error as e:
+        connexio.rollback()
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} actualitzada amb èxit."}
+
 # DONAR DE BAIXA UN VEHICLE
 @app.delete("/vehicles/{vehicle_id}")
 def eliminar_vehicle(vehicle_id: int):
@@ -228,6 +261,28 @@ def eliminar_vehicle(vehicle_id: int):
 
     return {"estat": "ok", "missatge": f"Vehicle amb ID {vehicle_id} eliminat correctament"}
 
+# ELIMINAR UNA RESERVA
+@app.delete("/reserves/{reserva_id}")
+def eliminar_reserva(reserva_id: int):
+    connexio = None
+    cursor = None
 
+    try:
+        connexio = connectar_bd()
+        cursor = connexio.cursor()
 
+        cursor.execute("DELETE FROM RESERVES WHERE RESERVA_ID = %s", (reserva_id,))
+        connexio.commit()
 
+        files_eliminades = cursor.rowcount
+        if files_eliminades == 0:
+            raise HTTPException(status_code=404, detail="Reserva no trobada.")
+
+    except mysql.connector.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error de servidor: {e}")
+
+    finally:
+        cursor.close()
+        connexio.close()
+
+    return {"estat": "ok", "missatge": f"Reserva amb ID {reserva_id} eliminada correctament"}
