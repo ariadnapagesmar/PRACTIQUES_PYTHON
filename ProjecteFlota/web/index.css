@@ -1,3 +1,10 @@
+body {
+    font-family: Arial, sans-serif;   /* lletra més neta */
+    max-width: 1000px;                /* no s'estira en pantalles grans */
+    margin: 0 auto;                   /* centra la pàgina */
+    padding: 16px;
+}
+
 #div_llistat_vehicles {
     display: flex;
     flex-wrap: wrap;
@@ -8,6 +15,17 @@
     border: 1px solid grey;
     padding: 12px;
     border-radius: 8px;
+    width: 220px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);   /* una ombra suau */
+}
+
+.targeta p {
+    margin: 6px 0;    /* les línies de dins no queden tan separades */
+}
+
+input, select {
+    padding: 4px;
+    margin-bottom: 6px;
 }
 
 table {
@@ -17,4 +35,23 @@ table {
 th, td {
     border: 1px solid black;
     padding: 5px;
+}
+
+th {
+    background-color: #eee;           /* capçalera de taula en gris clar */
+}
+
+.taula_contenidor {
+    overflow-x: auto;   /* si no hi cap, apareix una barra per lliscar */
+}
+
+button {
+    padding: 6px 12px;
+    cursor: pointer;                  /* la mà quan passes per sobre */
+}
+
+@media (max-width: 600px) {
+    .targeta {
+        width: 100%;       /* al mòbil, una targeta per fila ocupant tot l'ample */
+    }
 }

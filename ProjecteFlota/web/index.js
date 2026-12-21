@@ -1,4 +1,5 @@
 const divLlistatVehicles = document.getElementById("div_llistat_vehicles")
+const selectFiltreVehicles = document.getElementById("select_filtre_vehicles")
 
 function pintarVehicles(llista) {
 
@@ -14,33 +15,34 @@ function pintarVehicles(llista) {
             colorEstat = "color: orange"
         }
 
-        if (idEditar === vehicle.VEHICLE_ID) {
-            fila += `<div class="targeta">
-            <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
-            <p><strong>Marca: </strong>${vehicle.MARCA}</p>
-            <p><strong>Model: </strong>${vehicle.MODEL}</p>
-            <p style="${colorEstat}"><strong>Estat: </strong><select name="select_editar_estat" id="select_editar_estat">
-                <option value=""></option>
-                <option value="DISPONIBLE">Disponible</option>
-                <option value="OCUPAT">Ocupat</option>
-                <option value="EN TALLER">En taller</option>
-            </select></p>
-            <p><strong>Quilometratge: </strong><input type="number" id="input_editar_quilometratge" value="${vehicle.QUILOMETRATGE}"></p>
-            <button onclick="guardarDadesVehicle(${vehicle.VEHICLE_ID})">Guardar</button>
-            <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
-            </div>`
-        } else {
-            fila += `<div class="targeta">
-            <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
-            <p><strong>Marca: </strong>${vehicle.MARCA}</p>
-            <p><strong>Model: </strong>${vehicle.MODEL}</p>
-            <p style="${colorEstat}"><strong>Estat: </strong>${vehicle.ESTAT}</p>
-            <p><strong>Quilometratge: </strong>${vehicle.QUILOMETRATGE} km</p>
-            <button onclick="modificarDadesVehicle(${vehicle.VEHICLE_ID})">Editar</button>
-            <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
-            </div>`
-        }
+        if (selectFiltreVehicles.value === "Tots" || selectFiltreVehicles.value === vehicle.ESTAT) {
 
+            if (idEditarVehicle === vehicle.VEHICLE_ID) {
+                fila += `<div class="targeta">
+                <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
+                <p><strong>Marca: </strong>${vehicle.MARCA}</p>
+                <p><strong>Model: </strong>${vehicle.MODEL}</p>
+                <p style="${colorEstat}"><strong>Estat: </strong><select name="select_editar_estat" id="select_editar_estat">
+                    <option value="DISPONIBLE">Disponible</option>
+                    <option value="OCUPAT">Ocupat</option>
+                    <option value="EN TALLER">En taller</option>
+                </select></p>
+                <p><strong>Quilometratge: </strong><input type="number" id="input_editar_quilometratge" value="${vehicle.QUILOMETRATGE}"></p>
+                <button onclick="guardarDadesVehicle(${vehicle.VEHICLE_ID})">Guardar</button>
+                <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
+                </div>`
+            } else {
+                fila += `<div class="targeta">
+                <p><strong>Matrícula: </strong>${vehicle.MATRICULA}</p>
+                <p><strong>Marca: </strong>${vehicle.MARCA}</p>
+                <p><strong>Model: </strong>${vehicle.MODEL}</p>
+                <p style="${colorEstat}"><strong>Estat: </strong>${vehicle.ESTAT}</p>
+                <p><strong>Quilometratge: </strong>${vehicle.QUILOMETRATGE} km</p>
+                <button onclick="modificarDadesVehicle(${vehicle.VEHICLE_ID})">Editar</button>
+                <button onclick="eliminarVehicle(${vehicle.VEHICLE_ID})">Eliminar</button>
+                </div>`
+            }
+        }
     }
 
     divLlistatVehicles.innerHTML = fila
@@ -55,14 +57,15 @@ async function carregarVehicles() {
         const resposta = await fetch("http://127.0.0.1:8000/vehicles")
         const dadesVehicles = await resposta.json()
 
-        pintarVehicles(dadesVehicles)
         vehiclesGuardats = dadesVehicles
+        aplicarFiltresVehicles()
     } catch (error) {
         pErrorLlistatVehicles.innerHTML = "No s'ha pogut connectar amb el servidor.<br>" + error
     }
 }
 
 carregarVehicles()
+selectFiltreVehicles.addEventListener("change", aplicarFiltresVehicles)
 
 let pErrorFormulari = document.getElementById("p_error_formulari")
 
@@ -114,6 +117,7 @@ async function registrarVehicle() {
     }
 
     carregarVehicles()
+    omplirSelectReserves()
 }
 
 const btnRegistrarVehicle = document.getElementById("btn_registrar_vehicle")
@@ -141,12 +145,12 @@ async function eliminarVehicle(vehicle_id) {
     }
 }
 
-let idEditar = null
+let idEditarVehicle = ""
 
 async function modificarDadesVehicle(vehicle_id) {
 
-    idEditar = vehicle_id
-    pintarVehicles(vehiclesGuardats)
+    idEditarVehicle = vehicle_id
+    aplicarFiltresVehicles(vehiclesGuardats)
 }
 
 async function guardarDadesVehicle(vehicle_id) {
@@ -169,10 +173,27 @@ async function guardarDadesVehicle(vehicle_id) {
         pErrorEditarVehicle.innerHTML = "Error: " + dades.detail
     } else {
         pErrorEditarVehicle.innerHTML = dades.missatge
-        idEditar = null
+        idEditarVehicle = ""
         await carregarVehicles()
     }
 }
+
+const inputCercadorVehicles = document.getElementById("input_cercador_vehicles")
+function aplicarFiltresVehicles() {
+
+    const vehiclesFiltrats = []
+
+    for (const vehicle of vehiclesGuardats) {
+        if (inputCercadorVehicles.value === "" || vehicle.MATRICULA.toLowerCase().includes(inputCercadorVehicles.value.toLowerCase())) {
+            vehiclesFiltrats.push(vehicle)
+        }
+    }
+
+    vehiclesFiltrats.sort((a, b) => a.MATRICULA.localeCompare(b.MATRICULA))
+
+    pintarVehicles(vehiclesFiltrats)
+}
+inputCercadorVehicles.addEventListener("input", aplicarFiltresVehicles)
 
 function formatarData(data) {
     return new Date(data).toLocaleDateString('ca-ES', {
@@ -186,6 +207,7 @@ function formatarData(data) {
 
 const tbodyReserves = document.getElementById("tbody_reserves")
 let reservesGuardades = []
+const selectFiltreReserves = document.getElementById("select_filtre_reserves")
 
 function pintarReserves(dades) {
 
@@ -201,34 +223,33 @@ function pintarReserves(dades) {
             color = "orange"
         }
 
-        if (idEditarReserva === reserva.RESERVA_ID) {
-            fila += `<tr>
-            <td>${reserva.MATRICULA}</td>
-            <td>${reserva.NOM}</td>
-            <td>${formatarData(reserva.DATA_INICI)}</td>
-            <td>${formatarData(reserva.DATA_FI)}</td>
-            <td><select name="select_modificar_reserva" id="select_modificar_reserva">
-                <option value=""></option>
-                <option value="ACTIVA">Activa</option>
-                <option value="PENDENT">Pendent</option>
-                <option value="FINALITZADA">Finalitzada</option>
-            </select></td>
-            <td><button onclick="guardarEstatReserva(${reserva.RESERVA_ID})">Guardar</button></td>
-            <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
-            </tr>`
-        } else {
-            fila += `<tr>
-            <td>${reserva.MATRICULA}</td>
-            <td>${reserva.NOM}</td>
-            <td>${formatarData(reserva.DATA_INICI)}</td>
-            <td>${formatarData(reserva.DATA_FI)}</td>
-            <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
-            <td><button onclick="modificarEstatReserva(${reserva.RESERVA_ID})">Editar</button></td>
-            <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
-            </tr>`
+        if (selectFiltreReserves.value === "Totes" || selectFiltreReserves.value === reserva.ESTAT_RESERVA) {
+            if (idEditarReserva === reserva.RESERVA_ID) {
+                fila += `<tr>
+                <td>${reserva.MATRICULA}</td>
+                <td>${reserva.NOM}</td>
+                <td>${formatarData(reserva.DATA_INICI)}</td>
+                <td>${formatarData(reserva.DATA_FI)}</td>
+                <td><select name="select_modificar_reserva" id="select_modificar_reserva">
+                    <option value="ACTIVA">Activa</option>
+                    <option value="PENDENT">Pendent</option>
+                    <option value="FINALITZADA">Finalitzada</option>
+                </select></td>
+                <td><button onclick="guardarEstatReserva(${reserva.RESERVA_ID})">Guardar</button></td>
+                <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+                </tr>`
+            } else {
+                fila += `<tr>
+                <td>${reserva.MATRICULA}</td>
+                <td>${reserva.NOM}</td>
+                <td>${formatarData(reserva.DATA_INICI)}</td>
+                <td>${formatarData(reserva.DATA_FI)}</td>
+                <td style="color: ${color}">${reserva.ESTAT_RESERVA}</td>
+                <td><button onclick="modificarEstatReserva(${reserva.RESERVA_ID})">Editar</button></td>
+                <td><button onclick="eliminarReserva(${reserva.RESERVA_ID})">Esborrar</button></td>
+                </tr>`
+            }
         }
-
-        
     }
     tbodyReserves.innerHTML = fila
 }
@@ -239,10 +260,10 @@ async function carregarReserves() {
 
     try {
         const resposta = await fetch(`http://127.0.0.1:8000/reserves`)
-        const dades = await resposta.json()
+        const dadesReserves = await resposta.json()
 
-        reservesGuardades = dades
-        pintarReserves(dades)
+        reservesGuardades = dadesReserves
+        aplicarFiltresReserves()
 
     } catch (error) {
         pErrorTaulaReserves.innerHTML = "No s'ha pogut connectar amb el servidor.<br>" + error
@@ -250,6 +271,7 @@ async function carregarReserves() {
 }
 
 carregarReserves()
+selectFiltreReserves.addEventListener("change", aplicarFiltresReserves)
 
 async function omplirSelectReserves() {
 
@@ -359,7 +381,7 @@ let idEditarReserva = ""
 async function modificarEstatReserva(reserva_id) {
 
     idEditarReserva = reserva_id
-    pintarReserves(reservesGuardades)
+    aplicarFiltresReserves(reservesGuardades)
 
 }
 
@@ -386,11 +408,34 @@ async function guardarEstatReserva(reserva_id) {
     }
 }
 
+const inputCercadorReserves = document.getElementById("input_cercador_reserves")
+function aplicarFiltresReserves() {
 
+    const reservesFiltrades = []
 
+    for (const reserva of reservesGuardades) {
+        if (inputCercadorReserves.value === "" || reserva.MATRICULA.toLowerCase().includes(inputCercadorReserves.value.toLowerCase())) {
+            reservesFiltrades.push(reserva)
+        }
+    }
 
+    reservesFiltrades.sort((a, b) => a.MATRICULA.localeCompare(b.MATRICULA))
 
+    pintarReserves(reservesFiltrades)
+}
+inputCercadorReserves.addEventListener("input", aplicarFiltresReserves)
 
+function refrescar() {
+    // 1. si idEditar no és null O idEditarReserva no és "", fes return
+    if (idEditarVehicle !== "" || idEditarReserva !== "") {
+        return
+    }
 
+    carregarVehicles()
+    carregarReserves()
+    // 2. si no, crida carregarVehicles() i carregarReserves()
+}
+// 3. i a sota: setInterval(refrescar, 10000)
+setInterval(refrescar, 10000)
 
 

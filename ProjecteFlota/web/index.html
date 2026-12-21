@@ -10,6 +10,17 @@
 
     <h2>Llistat de vehicles</h2>
     <p id="p_error_llistat"></p>
+    <label for="select_filtre_vehicles">Estat...</label>
+    <select name="select_filtre_vehicles" id="select_filtre_vehicles">
+      <option value="Tots">Tots</option>
+      <option value="DISPONIBLE">Disponible</option>
+      <option value="OCUPAT">Ocupat</option>
+      <option value="EN TALLER">En taller</option>
+    </select>
+    <div>
+      <label for="input_cercador_vehicles">Matrícula...</label>
+      <input type="text" id="input_cercador_vehicles">
+    </div>
     <div id="div_llistat_vehicles">
 
     </div>
@@ -45,22 +56,35 @@
     <button id="btn_registrar_vehicle">Registrar</button>
 
     <h2>Llistat de reserves</h2>
-    <table>
-      <thead>
-      <tr>
-        <th>Vehicle</th>
-        <th>Conductor</th>
-        <th>Data inici</th>
-        <th>Data fi</th>
-        <th>Estat reserva</th>
-        <th>Modificar</th>
-        <th>Eliminar</th>
-      </tr>
-      </thead>
-      <tbody id="tbody_reserves">
+    <label for="select_filtre_reserves">Estat...</label>
+    <select name="select_filtre_reserves" id="select_filtre_reserves">
+      <option value="Totes">Totes</option>
+      <option value="ACTIVA">Activa</option>
+      <option value="PENDENT">Pendent</option>
+      <option value="FINALITZADA">Finalitzada</option>
+    </select>
+    <div>
+      <label for="input_cercador_reserves">Matrícula...</label>
+      <input type="text" id="input_cercador_reserves">
+    </div>
+    <div class="taula_contenidor">
+      <table>
+        <thead>
+        <tr>
+          <th>Vehicle</th>
+          <th>Conductor</th>
+          <th>Data inici</th>
+          <th>Data fi</th>
+          <th>Estat reserva</th>
+          <th>Modificar</th>
+          <th>Eliminar</th>
+        </tr>
+        </thead>
+        <tbody id="tbody_reserves">
 
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
     <p id="p_error_taula_reserves"></p>
 
     <h3>Formulari per fer una reserva</h3>
