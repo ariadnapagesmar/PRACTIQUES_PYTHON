@@ -52,7 +52,7 @@ print("Hello world!")
 # Exemple: "patata".count("a") retorna 3.
 
 # .find(sub): Retorna la posició (l'índex numèric) on comença per primera
-# vegada la subcadena buscadada. Si no la troba, retorna -1.
+# vegada la subcadena buscada. Si no la troba, retorna -1.
 
 # .replace(vell, nou): Substitueix totes les aparicions d'una part del text per una altra nova.
 # Exemple: "Hola Món".replace("Món", "Python") dóna "Hola Python".
@@ -63,6 +63,26 @@ print("Hello world!")
 # .split(separador): Divideix un text en una llista de subcadenes utilitzant el
 # caràcter separador que li indiquis (per defecte separa per espais).
 # Exemple: "vermell,blau,verd".split(",") dóna ["vermell", "blau", "verd"].
+
+# Agafar una sola lletra per posició
+paraula = "programacio"
+print(paraula[0])    # p  -> la lletra de la posició 0
+print(paraula[3])    # g
+print(paraula[-1])   # o  -> el -1 compta des del final
+
+# Slicing amb pas negatiu (el més curt)
+
+# Ja coneixes [inici:final]. Hi ha una tercera part opcional, el pas: [inici:final:pas].
+# Si el pas és -1, recorre la cadena cap enrere.
+
+paraula = "hola"
+print(paraula[::-1])    # aloh
+
+# Amb [::-1] no poses ni inici ni final, així que agafa tot, però d'enrere cap endavant.
+# Funciona igual amb llistes:
+
+numeros = [1, 2, 3]
+print(numeros[::-1])    # [3, 2, 1]
 
 # zip(): Aquesta funció s'encarrega d'"aparellar" els elements de tantes llistes
 # com li passis en forma de tuples.

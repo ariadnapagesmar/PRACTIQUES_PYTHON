@@ -426,16 +426,13 @@ function aplicarFiltresReserves() {
 inputCercadorReserves.addEventListener("input", aplicarFiltresReserves)
 
 function refrescar() {
-    // 1. si idEditar no és null O idEditarReserva no és "", fes return
     if (idEditarVehicle !== "" || idEditarReserva !== "") {
         return
     }
 
     carregarVehicles()
     carregarReserves()
-    // 2. si no, crida carregarVehicles() i carregarReserves()
 }
-// 3. i a sota: setInterval(refrescar, 10000)
 setInterval(refrescar, 10000)
 
 
