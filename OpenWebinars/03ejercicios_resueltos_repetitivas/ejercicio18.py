@@ -8,4 +8,3 @@ for hora in range(0,24):
 			os.system("clear")
 			print(hora,":",minuto,":",segundo)
 			time.sleep(1)
-		
